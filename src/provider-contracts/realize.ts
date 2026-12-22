@@ -118,6 +118,8 @@ export async function realizeProviderSpawnSurfaces(
   actions: {
     legacyOverlay: () => Promise<import('../providers/provider-container-registry.js').ProviderContainerContribution>;
     composeProjectDocument: (spec: ProjectDocSpec) => Promise<void>;
+    /** Host-global skills (NANOCLAW_EXTRA_SKILLS_DIR): name → container path. */
+    extraSkills?: ReadonlyMap<string, string>;
   },
 ): Promise<ProviderSpawnRealization> {
   const volumes = new Map(contract.stateVolumes.map((volume) => [volume.id, volume]));
@@ -147,7 +149,13 @@ export async function realizeProviderSpawnSurfaces(
     // inside a writable mount, so it is a segment here, not the root.
     const anchorRoot = skillBackingAnchorRoot(backing.location, volumes, agentGroupId, groupDir, sessionDirectory);
     const segments = segmentsWithinRoot(anchorRoot, skillsPath);
-    const linked = syncSharedSkillLinks(anchorRoot, segments, selectedSkills, backing.conflictDiagnostics === 'warn');
+    const linked = syncSharedSkillLinks(
+      anchorRoot,
+      segments,
+      selectedSkills,
+      backing.conflictDiagnostics === 'warn',
+      actions.extraSkills,
+    );
     if (linked && backing.templateCopies === 'copy') {
       materializeTemplateSkills(agentGroupId, anchorRoot, segments);
     }

@@ -1166,6 +1166,7 @@ export async function resolveProviderContribution(
     {
       legacyOverlay: () => Promise.resolve(fn?.({ ...context, coreOwnsProviderSurfaces: true as const }) ?? {}),
       composeProjectDocument: (spec) => composeGroupProjectDoc(agentGroup, context.groupDir, spec),
+      extraSkills: extraSkillsMap(),
     },
   );
   return { provider, contribution: surfaces.contribution, surfaces };
@@ -1206,6 +1207,7 @@ export async function buildMounts(
         legacyOverlay: async () => providerContribution,
         composeProjectDocument: (spec) =>
           composeGroupProjectDoc(agentGroup, groupDir, spec, selectedSkillNames(containerConfig)),
+        extraSkills: extraSkillsMap(),
       },
     );
     skillBackingPaths = providerSurfaces.skillBackingPaths;

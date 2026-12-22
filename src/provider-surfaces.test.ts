@@ -791,6 +791,27 @@ describe('derived provider spawn surfaces', () => {
     vi.mocked(log.warn).mockClear();
   });
 
+  it('links host-global extra skills beside the selected ones and keeps them across spawns', async () => {
+    const groupDir = path.join(TEST_ROOT, 'extra-skills');
+    const contract = backingContract({
+      id: 'skills',
+      location: { kind: 'group-directory', directory: '.agents', subdirectory: '' },
+      skillsSubdirectory: 'skills',
+      conflictDiagnostics: 'warn',
+      templateCopies: 'in-place',
+    });
+
+    for (let spawn = 0; spawn < 2; spawn++) {
+      await realizeProviderSpawnSurfaces('extra', contract, 'group', groupDir, DATA_DIR, ['welcome'], {
+        legacyOverlay: async () => ({}),
+        composeProjectDocument: async () => {},
+        extraSkills: new Map([['mine', '/app/extra-skills/mine']]),
+      });
+    }
+
+    expect(fs.readlinkSync(path.join(groupDir, '.agents', 'skills', 'mine'))).toBe('/app/extra-skills/mine');
+  });
+
   it('leaves a host directory alone when a state-volume skills dir is a symlink to it', async () => {
     const hostDir = path.join(TEST_ROOT, 'host-outside-skills');
     fs.mkdirSync(hostDir, { recursive: true });
